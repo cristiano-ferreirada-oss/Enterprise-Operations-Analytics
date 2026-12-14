@@ -1,0 +1,28 @@
+import pandas as pd
+from pathlib import Path
+
+BASE = Path("data")
+
+for empresa in ["americanas", "renner"]:
+    pasta = BASE / "bronze" / empresa
+    arquivos = list(pasta.glob("*.csv"))
+    lista = []
+
+    for arquivo in arquivos:
+        df = pd.read_csv(arquivo, sep=";", encoding="utf-8", low_memory=False)
+        # mantém só colunas que importam
+        cols = ["DT_REFER", "DENOM_CIA", "CD_CONTA", "DS_CONTA", "VL_CONTA"]
+        df = df[[c for c in cols if c in df.columns]]
+        df["arquivo"] = arquivo.name
+        lista.append(df)
+
+    final = pd.concat(lista, ignore_index=True)
+    final["VL_CONTA"] = pd.to_numeric(final["VL_CONTA"], errors="coerce")
+    final = final.dropna(subset=["VL_CONTA"])
+
+    destino = BASE / "silver" / empresa
+    destino.mkdir(parents=True, exist_ok=True)
+    final.to_csv(destino / f"{empresa}_silver.csv", index=False, sep=";", encoding="utf-8")
+    print(f"{empresa}: {len(final)} linhas -> silver pronto!")
+
+print("Silver pronto!")

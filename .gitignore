@@ -1,0 +1,13 @@
+# Bases brutas e saídas geradas pelo pipeline
+/data/raw/
+/data/bronze/
+/data/silver/
+/data/gold/
+
+# Ambiente e arquivos temporários do Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Configurações locais e credenciais
+.env
