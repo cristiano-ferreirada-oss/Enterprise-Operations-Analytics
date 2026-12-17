@@ -3,16 +3,37 @@ from pathlib import Path
 
 BASE = Path("data")
 
+# Colunas da DFP/CVM mantidas para rastreabilidade e filtros na Gold
+COLS = [
+    "CNPJ_CIA",
+    "CD_CVM",
+    "DENOM_CIA",
+    "DT_REFER",
+    "VERSAO",
+    "ORDEM_EXERC",
+    "DT_INI_EXERC",
+    "DT_FIM_EXERC",
+    "GRUPO_DFP",
+    "MOEDA",
+    "ESCALA_MOEDA",
+    "CD_CONTA",
+    "DS_CONTA",
+    "VL_CONTA",
+    "ST_CONTA_FIXA",
+]
+
 for empresa in ["americanas", "renner"]:
     pasta = BASE / "bronze" / empresa
     arquivos = list(pasta.glob("*.csv"))
     lista = []
 
     for arquivo in arquivos:
-        df = pd.read_csv(arquivo, sep=";", encoding="utf-8", low_memory=False)
+        df = pd.read_csv(
+            arquivo, sep=";", encoding="utf-8", low_memory=False,
+            dtype={"CD_CONTA": str}
+        )
         # mantém só colunas que importam
-        cols = ["DT_REFER", "DENOM_CIA", "CD_CONTA", "DS_CONTA", "VL_CONTA"]
-        df = df[[c for c in cols if c in df.columns]]
+        df = df[[c for c in COLS if c in df.columns]]
         df["arquivo"] = arquivo.name
         lista.append(df)
 
