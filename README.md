@@ -1,27 +1,26 @@
-# Enterprise Operations Analytics
-
 ## O problema de negócio
-Como duas grandes varejistas brasileiras se recuperaram, geraram caixa e controlaram estoque após um período de estresse financeiro e de mudança no consumo?
 
-Este projeto compara a operação da **Americanas** e da **Lojas Renner** para entender o que realmente sustenta o resultado: lucro, geração de caixa ou gestão de estoque.
+### Por que analisar?
 
-## Dados
-- **Empresas:** Americanas S.A. e Lojas Renner S.A.
-- **Fonte:** DFPs consolidadas, 2023 a 2025
-- **Período:** 2023, 2024 e 2025
+Americanas S.A. e Lojas Renner S.A. atuam no varejo brasileiro, mas apresentam trajetórias financeiras distintas nos últimos anos. A hipótese deste projeto é que diferenças em rentabilidade, geração de caixa, endividamento e eficiência na gestão de estoques ajudam a explicar esse contraste.
 
-## Temas analisados
-- **Rentabilidade:** margem bruta, margem operacional, ROE e ROA
-- **Caixa:** geração de caixa operacional, capex e endividamento
-- **Estoque:** giro de estoque, dias de estoque e impacto no capital de giro
+Para testar essa hipótese, serão utilizadas as Demonstrações Financeiras Padronizadas (DFPs) consolidadas de 2023 a 2025, com a Lojas Renner como referência comparativa (benchmark).
 
-## Para quem é este projeto
-- **Recrutadores em Santo André e no Brasil:** mostra domínio de análise de DFP, SQL, Python e Power BI aplicado a empresas reais
-- **Recruiters in Canada:** shows ability to analyze consolidated financial statements, compare operations, and communicate findings clearly in English
+### Pergunta de análise
 
-## Estrutura
-- `data/raw/cvm/2023/`, `2024/`, `2025/` - DFPs originais da CVM
-- `data/bronze/` - filtrado por empresa, Americanas e Renner
-- `data/silver/` - dados limpos e tipados
-- `data/gold/` - indicadores prontos para o BI
-- `power_bi/comparative/` - dashboard comparativo
+Como evoluíram os indicadores financeiros da Americanas entre 2023 e 2025 em comparação com a Lojas Renner?
+
+A análise será guiada por quatro dimensões:
+
+- **Rentabilidade:** margem bruta, margem líquida, ROE e ROA
+- **Geração de caixa:** fluxo de caixa operacional (FCO) e conversão de lucro em caixa
+- **Endividamento:** dívida bruta, dívida líquida e alavancagem
+- **Capital de giro:** giro de estoques e prazo médio de estocagem
+
+Quais diferenças aparecem, principalmente, na geração de caixa e na gestão do capital de giro?
+
+### Para que serve este projeto?
+
+Construir um fluxo de dados reproduzível (Bronze → Silver → Gold) e indicadores rastreáveis até a fonte (CVM) para comparar o desempenho financeiro das duas empresas e comunicar os resultados em análises de BI.
+
+Esta é uma análise descritiva baseada nas demonstrações financeiras. Fatores macroeconômicos, operacionais ou relações de causa e efeito exigiriam dados adicionais e estão fora do escopo deste projeto.
