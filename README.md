@@ -37,3 +37,48 @@ Em 2023, a Americanas carregava dívida líquida de R$ 21,8 bilhões, equivalent
 Nesta dimensão, o resultado vai contra a hipótese inicial. A Americanas gira o estoque mais rápido que a Renner: prazo médio de 74 a 76 dias em 2024 e 2025, contra 114 a 119 dias da Renner, com giro de cerca de 4,8 a 5,0 vezes ao ano contra 3,1 a 3,2 vezes. O valor em estoque é semelhante nas duas empresas, em torno de R$ 1,8 bilhão a R$ 2,0 bilhões. Ou seja, estoque parado não aparece como explicação para o contraste entre elas neste período, diferença que pode refletir mix de produtos e modelos comerciais distintos, e não apenas eficiência de gestão.
 ### Conclusão: a hipótese se sustentou?
 Parcialmente. Três das quatro dimensões ajudam a explicar o contraste: a Americanas opera com margem bruta cerca de metade da Renner, queimou caixa operacional em 2023 e 2024 mesmo registrando lucro contábil elevado em 2024, e chegou a 2023 com dívida líquida de 1,46 vez a receita, enquanto a Renner manteve caixa líquido e conversão de lucro em caixa em torno de duas vezes. Já o capital de giro não confirmou a hipótese: o estoque da Americanas gira mais rápido que o da Renner no período. Em 2025 surgem primeiros sinais de estabilização da Americanas, com FCO positivo, mas margem líquida ainda negativa e caixa em queda, quadro que só os próximos anos poderão confirmar como recuperação.
+
+## Arquitetura
+
+O pipeline segue a arquitetura medalhão, com três scripts em Python e pandas, um por camada:
+
+```text
+data/raw/cvm/{ano}/*_con_*.csv        demonstrativos consolidados da CVM, 2023 a 2025
+  -> ingestion/load_bronze.py
+data/bronze/{empresa}/                recorte por empresa, sem transformar valores
+  -> transformations/bronze_to_silver.py
+data/silver/{empresa}/{empresa}_silver.csv
+  -> transformations/silver_to_gold.py
+data/gold/comparative/indicadores_comparativo.csv
+```
+
+- **Bronze**: lê os arquivos consolidados da CVM em `latin1`, filtra as linhas de Americanas e Renner pela coluna `DENOM_CIA` e grava cada empresa na sua pasta em `utf-8`, mantendo o nome original do arquivo. Nenhum valor é alterado nesta camada.
+- **Silver**: empilha todos os demonstrativos e anos da empresa em um único arquivo, mantém 16 colunas relevantes para rastreabilidade e filtros, registra o arquivo de origem de cada linha na coluna `arquivo`, converte `VL_CONTA` para numérico e descarta linhas sem valor. O código da conta, `CD_CONTA`, é mantido como texto para preservar códigos como `1.01.01`.
+- **Gold**: aplica as regras de negócio. Filtra apenas o exercício atual (`ORDEM_EXERC` igual a ÚLTIMO) e demonstrativos consolidados, mantém a versão mais recente de cada conta em caso de reapresentação, normaliza valores reportados em mil reais multiplicando por 1000 e traduz 12 códigos de conta da CVM para nomes legíveis por meio de um dicionário de mapeamento, cobrindo DRE, balanço patrimonial e fluxo de caixa operacional.
+
+Os indicadores da Gold são margem bruta, margem líquida, conversão de lucro em caixa, dívida bruta, dívida líquida, dívida líquida sobre receita, giro e prazo de estoque, ROA e ROE. Estoque, ativo e patrimônio entram como média entre o ano atual e o anterior. Quando um indicador não é interpretável, como conversão de caixa com lucro negativo ou ROE com patrimônio médio negativo, o valor fica vazio e uma coluna de status registra o motivo, em vez de publicar um número enganoso.
+
+## Como rodar
+
+Pré-requisitos: Python 3.14 e os pacotes de `requirements.txt` (apenas pandas).
+
+Os dados não estão versionados neste repositório. Eles vêm do portal de dados abertos da CVM, conjunto de Demonstrações Financeiras Padronizadas (DFP) de companhias abertas. Baixe os arquivos `dfp_cia_aberta_2023.zip`, `dfp_cia_aberta_2024.zip` e `dfp_cia_aberta_2025.zip` em https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/ e extraia cada um na pasta do seu ano:
+
+```text
+data/raw/cvm/2023/dfp_cia_aberta_*_2023.csv
+data/raw/cvm/2024/dfp_cia_aberta_*_2024.csv
+data/raw/cvm/2025/dfp_cia_aberta_*_2025.csv
+```
+
+Depois, na raiz do projeto:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python ingestion/load_bronze.py
+python transformations/bronze_to_silver.py
+python transformations/silver_to_gold.py
+```
+
+O resultado final é `data/gold/comparative/indicadores_comparativo.csv`, com uma linha por empresa e ano.
