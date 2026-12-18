@@ -3,7 +3,6 @@ from pathlib import Path
 
 BASE = Path("data")
 
-# Contas pelo código da CVM, não pelo nome: busca exata e rastreável
 MAPA = {
     "receita": "3.01",
     "lucro_bruto": "3.03",
@@ -13,6 +12,10 @@ MAPA = {
     "estoque": "1.01.04",
     "ativo_total": "1",
     "patrimonio": "2.03",
+    "custo": "3.02",
+    "divida_cp": "2.01.04",
+    "divida_lp": "2.02.01",
+    "fco": "6.01",
 }
 
 linhas = []
@@ -24,20 +27,20 @@ for empresa in ["americanas", "renner"]:
         dtype={"CD_CONTA": str}
     )
 
-    # Só exercício atual e só consolidado, como está no README
     df = df[df["ORDEM_EXERC"] == "ÚLTIMO"]
     df = df[df["GRUPO_DFP"].str.contains("Consolidado", case=False, na=False)]
 
-    # Só a versão mais recente de cada conta/data (evita reapresentação duplicada)
+    # 1) Versão mais recente dentro de demonstrativo/exercício/conta
     df = df.sort_values("VERSAO").drop_duplicates(
-        subset=["DT_REFER", "CD_CONTA"], keep="last"
+        subset=["GRUPO_DFP", "DT_REFER", "DT_FIM_EXERC", "ORDEM_EXERC", "CD_CONTA"],
+        keep="last"
     )
 
-    # Normaliza escala: tudo em unidade
     df["VL_CONTA"] = pd.to_numeric(df["VL_CONTA"], errors="coerce")
     df.loc[df["ESCALA_MOEDA"] == "MIL", "VL_CONTA"] *= 1000
 
-    df["ano"] = pd.to_datetime(df["DT_REFER"]).dt.year
+    # 2) Ano do exercício fiscal
+    df["ano"] = pd.to_datetime(df["DT_FIM_EXERC"]).dt.year
     df["CD_CONTA"] = df["CD_CONTA"].str.strip()
 
     for ano, grupo in df.groupby("ano"):
@@ -48,21 +51,44 @@ for empresa in ["americanas", "renner"]:
         linhas.append(dados)
 
 gold = pd.DataFrame(linhas).sort_values(["empresa", "ano"])
-
 gold["margem_bruta"] = gold["lucro_bruto"] / gold["receita"]
 gold["margem_liquida"] = gold["lucro_liquido"] / gold["receita"]
-gold["roe"] = gold["lucro_liquido"] / gold["patrimonio"]
-gold["roa"] = gold["lucro_liquido"] / gold["ativo_total"]
 
-# ROE com patrimônio negativo inverte o sinal e não é interpretável
+# 4) Caixa, endividamento e estoque
+gold["conversao_caixa"] = gold["fco"] / gold["lucro_liquido"]
+gold["conversao_status"] = "interpretável"
+lucro_negativo = gold["lucro_liquido"] <= 0
+gold.loc[lucro_negativo, "conversao_status"] = "não interpretável - lucro negativo"
+gold.loc[lucro_negativo, "conversao_caixa"] = None
+gold["divida_bruta"] = gold["divida_cp"] + gold["divida_lp"]
+gold["divida_liquida"] = gold["divida_bruta"] - gold["caixa"]
+gold["divida_liquida_receita"] = gold["divida_liquida"] / gold["receita"]
+
+gold["estoque_medio"] = gold.groupby("empresa")["estoque"].transform(
+    lambda s: (s + s.shift(1)) / 2
+)
+gold["giro_estoque"] = gold["custo"].abs() / gold["estoque_medio"]
+gold["prazo_estoque_dias"] = 365 / gold["giro_estoque"]
+
+# 3) ROE/ROA com saldos médios
+gold["patrimonio_medio"] = gold.groupby("empresa")["patrimonio"].transform(
+    lambda s: (s + s.shift(1)) / 2
+)
+gold["ativo_medio"] = gold.groupby("empresa")["ativo_total"].transform(
+    lambda s: (s + s.shift(1)) / 2
+)
+gold["roe"] = gold["lucro_liquido"] / gold["patrimonio_medio"]
+gold["roa"] = gold["lucro_liquido"] / gold["ativo_medio"]
+
 gold["roe_status"] = "interpretável"
-pl_negativo = gold["patrimonio"] <= 0
-gold.loc[pl_negativo, "roe_status"] = "não interpretável - PL negativo"
-gold.loc[pl_negativo, "roe"] = None
+sem_media = gold["patrimonio_medio"].isna()
+pl_negativo = gold["patrimonio_medio"] <= 0
+gold.loc[sem_media, "roe_status"] = "não calculável - sem saldo anterior"
+gold.loc[pl_negativo, "roe_status"] = "não interpretável - PL médio negativo"
+gold.loc[sem_media | pl_negativo, "roe"] = None
 
 out = BASE / "gold" / "comparative"
 out.mkdir(parents=True, exist_ok=True)
 gold.to_csv(out / "indicadores_comparativo.csv", index=False, sep=";", encoding="utf-8")
-
 print(gold)
 print("Gold pronto!")
