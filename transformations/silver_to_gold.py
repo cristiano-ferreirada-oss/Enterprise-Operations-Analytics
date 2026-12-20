@@ -24,7 +24,7 @@ MAPA = {
 linhas = []
 saldos_anteriores = {}
 
-for empresa in ["americanas", "renner"]:
+for empresa in ["americanas", "renner", "magalu"]:
     df = pd.read_csv(
         BASE / "silver" / empresa / f"{empresa}_silver.csv",
         sep=";", encoding="utf-8", low_memory=False,
@@ -62,6 +62,11 @@ for empresa in ["americanas", "renner"]:
         for chave, codigo in MAPA.items():
             achado = grupo[grupo["CD_CONTA"] == codigo]
             dados[chave] = achado.iloc[0]["VL_CONTA"] if len(achado) else None
+        convenio = grupo[
+            grupo["CD_CONTA"].str.startswith("6.03")
+            & grupo["DS_CONTA"].str.contains("fornecedores - conv", case=False, na=False)
+        ]
+        dados["fco_convenio"] = convenio.iloc[0]["VL_CONTA"] if len(convenio) else 0
         if ano == ano_inicial:
             for chave in ["estoque", "ativo_total", "patrimonio"]:
                 dados[f"{chave}_anterior"] = saldos_anteriores[empresa][chave]
@@ -72,7 +77,10 @@ gold["margem_bruta"] = dividir(gold["lucro_bruto"], gold["receita"])
 gold["margem_liquida"] = dividir(gold["lucro_liquido"], gold["receita"])
 
 # 4) Caixa, endividamento e estoque
-gold["conversao_caixa"] = dividir(gold["fco"], gold["lucro_liquido"])
+# FCO ajustado: remove o fluxo bruto de fornecedores-convenio (risco sacado)
+# classificado no financiamento. Sem isso, o FCO da Magalu nao e comparavel.
+gold["fco_ajustado"] = gold["fco"] + gold["fco_convenio"].fillna(0)
+gold["conversao_caixa"] = dividir(gold["fco_ajustado"], gold["lucro_liquido"])
 gold["conversao_status"] = "interpretável"
 lucro_negativo = gold["lucro_liquido"] <= 0
 gold.loc[lucro_negativo, "conversao_status"] = "não interpretável - lucro negativo"

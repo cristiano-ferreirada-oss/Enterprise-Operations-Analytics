@@ -22,7 +22,7 @@ COLS = [
     "ST_CONTA_FIXA",
 ]
 
-for empresa in ["americanas", "renner"]:
+for empresa in ["americanas", "renner", "magalu"]:
     pasta = BASE / "bronze" / empresa
     arquivos = list(pasta.glob("*.csv"))
     if not arquivos:

@@ -5,6 +5,7 @@ BASE = Path("data")
 EMPRESAS = {
     "americanas": "AMERICANAS",
     "renner": "RENNER",
+    "magalu": "MAGAZINE LUIZA",
 }
 
 for ano in [2023, 2024, 2025]:
