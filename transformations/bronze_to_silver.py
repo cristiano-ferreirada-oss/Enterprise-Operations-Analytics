@@ -25,6 +25,9 @@ COLS = [
 for empresa in ["americanas", "renner"]:
     pasta = BASE / "bronze" / empresa
     arquivos = list(pasta.glob("*.csv"))
+    if not arquivos:
+        raise FileNotFoundError(f"{empresa}: nenhum CSV encontrado em {pasta}")
+
     lista = []
 
     for arquivo in arquivos:
@@ -38,6 +41,11 @@ for empresa in ["americanas", "renner"]:
         lista.append(df)
 
     final = pd.concat(lista, ignore_index=True)
+
+    moedas = set(final["MOEDA"].dropna().unique())
+    if moedas != {"REAL"}:
+        raise ValueError(f"{empresa}: MOEDA inesperada: {moedas}")
+
     final["VL_CONTA"] = pd.to_numeric(final["VL_CONTA"], errors="coerce")
     final = final.dropna(subset=["VL_CONTA"])
 

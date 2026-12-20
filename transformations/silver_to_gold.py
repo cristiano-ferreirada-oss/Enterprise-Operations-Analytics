@@ -3,6 +3,9 @@ from pathlib import Path
 
 BASE = Path("data")
 
+def dividir(numerador, denominador):
+    return numerador / denominador.where(denominador != 0)
+
 MAPA = {
     "receita": "3.01",
     "lucro_bruto": "3.03",
@@ -31,6 +34,7 @@ for empresa in ["americanas", "renner"]:
     df = df[df["GRUPO_DFP"].str.contains("Consolidado", case=False, na=False)]
 
     # 1) Versão mais recente dentro de demonstrativo/exercício/conta
+    df["VERSAO"] = pd.to_numeric(df["VERSAO"], errors="coerce").fillna(0).astype(int)
     df = df.sort_values("VERSAO").drop_duplicates(
         subset=["GRUPO_DFP", "DT_REFER", "DT_FIM_EXERC", "ORDEM_EXERC", "CD_CONTA"],
         keep="last"
@@ -51,24 +55,24 @@ for empresa in ["americanas", "renner"]:
         linhas.append(dados)
 
 gold = pd.DataFrame(linhas).sort_values(["empresa", "ano"])
-gold["margem_bruta"] = gold["lucro_bruto"] / gold["receita"]
-gold["margem_liquida"] = gold["lucro_liquido"] / gold["receita"]
+gold["margem_bruta"] = dividir(gold["lucro_bruto"], gold["receita"])
+gold["margem_liquida"] = dividir(gold["lucro_liquido"], gold["receita"])
 
 # 4) Caixa, endividamento e estoque
-gold["conversao_caixa"] = gold["fco"] / gold["lucro_liquido"]
+gold["conversao_caixa"] = dividir(gold["fco"], gold["lucro_liquido"])
 gold["conversao_status"] = "interpretável"
 lucro_negativo = gold["lucro_liquido"] <= 0
 gold.loc[lucro_negativo, "conversao_status"] = "não interpretável - lucro negativo"
 gold.loc[lucro_negativo, "conversao_caixa"] = None
 gold["divida_bruta"] = gold["divida_cp"] + gold["divida_lp"]
 gold["divida_liquida"] = gold["divida_bruta"] - gold["caixa"]
-gold["divida_liquida_receita"] = gold["divida_liquida"] / gold["receita"]
+gold["divida_liquida_receita"] = dividir(gold["divida_liquida"], gold["receita"])
 
 gold["estoque_medio"] = gold.groupby("empresa")["estoque"].transform(
     lambda s: (s + s.shift(1)) / 2
 )
-gold["giro_estoque"] = gold["custo"].abs() / gold["estoque_medio"]
-gold["prazo_estoque_dias"] = 365 / gold["giro_estoque"]
+gold["giro_estoque"] = dividir(gold["custo"].abs(), gold["estoque_medio"])
+gold["prazo_estoque_dias"] = dividir(365, gold["giro_estoque"])
 
 # 3) ROE/ROA com saldos médios
 gold["patrimonio_medio"] = gold.groupby("empresa")["patrimonio"].transform(
@@ -77,8 +81,8 @@ gold["patrimonio_medio"] = gold.groupby("empresa")["patrimonio"].transform(
 gold["ativo_medio"] = gold.groupby("empresa")["ativo_total"].transform(
     lambda s: (s + s.shift(1)) / 2
 )
-gold["roe"] = gold["lucro_liquido"] / gold["patrimonio_medio"]
-gold["roa"] = gold["lucro_liquido"] / gold["ativo_medio"]
+gold["roe"] = dividir(gold["lucro_liquido"], gold["patrimonio_medio"])
+gold["roa"] = dividir(gold["lucro_liquido"], gold["ativo_medio"])
 
 gold["roe_status"] = "interpretável"
 sem_media = gold["patrimonio_medio"].isna()
@@ -86,6 +90,8 @@ pl_negativo = gold["patrimonio_medio"] <= 0
 gold.loc[sem_media, "roe_status"] = "não calculável - sem saldo anterior"
 gold.loc[pl_negativo, "roe_status"] = "não interpretável - PL médio negativo"
 gold.loc[sem_media | pl_negativo, "roe"] = None
+
+gold = gold.replace([float("inf"), float("-inf")], None)
 
 out = BASE / "gold" / "comparative"
 out.mkdir(parents=True, exist_ok=True)
