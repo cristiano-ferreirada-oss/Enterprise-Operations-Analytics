@@ -22,6 +22,7 @@ MAPA = {
 }
 
 linhas = []
+saldos_anteriores = {}
 
 for empresa in ["americanas", "renner"]:
     df = pd.read_csv(
@@ -30,7 +31,6 @@ for empresa in ["americanas", "renner"]:
         dtype={"CD_CONTA": str}
     )
 
-    df = df[df["ORDEM_EXERC"] == "ÚLTIMO"]
     df = df[df["GRUPO_DFP"].str.contains("Consolidado", case=False, na=False)]
 
     # 1) Versão mais recente dentro de demonstrativo/exercício/conta
@@ -47,11 +47,24 @@ for empresa in ["americanas", "renner"]:
     df["ano"] = pd.to_datetime(df["DT_FIM_EXERC"]).dt.year
     df["CD_CONTA"] = df["CD_CONTA"].str.strip()
 
+    # Saldo final do ano anterior ao primeiro da série (PENÚLTIMO)
+    ano_inicial = df.loc[df["ORDEM_EXERC"] == "ÚLTIMO", "ano"].min()
+    anterior = df[(df["ORDEM_EXERC"] == "PENÚLTIMO") & (df["ano"] == ano_inicial - 1)]
+    saldos_anteriores[empresa] = {}
+    for chave in ["estoque", "ativo_total", "patrimonio"]:
+        achado = anterior[anterior["CD_CONTA"] == MAPA[chave]]
+        saldos_anteriores[empresa][chave] = achado.iloc[0]["VL_CONTA"] if len(achado) else None
+
+    df = df[df["ORDEM_EXERC"] == "ÚLTIMO"]
+
     for ano, grupo in df.groupby("ano"):
         dados = {"empresa": empresa, "ano": ano}
         for chave, codigo in MAPA.items():
             achado = grupo[grupo["CD_CONTA"] == codigo]
             dados[chave] = achado.iloc[0]["VL_CONTA"] if len(achado) else None
+        if ano == ano_inicial:
+            for chave in ["estoque", "ativo_total", "patrimonio"]:
+                dados[f"{chave}_anterior"] = saldos_anteriores[empresa][chave]
         linhas.append(dados)
 
 gold = pd.DataFrame(linhas).sort_values(["empresa", "ano"])
@@ -71,6 +84,11 @@ gold["divida_liquida_receita"] = dividir(gold["divida_liquida"], gold["receita"]
 gold["estoque_medio"] = gold.groupby("empresa")["estoque"].transform(
     lambda s: (s + s.shift(1)) / 2
 )
+estoque_inicial = gold["estoque_anterior"].notna() if "estoque_anterior" in gold else pd.Series(False, index=gold.index)
+if "estoque_anterior" in gold:
+    gold.loc[estoque_inicial, "estoque_medio"] = (
+        gold.loc[estoque_inicial, "estoque"] + gold.loc[estoque_inicial, "estoque_anterior"]
+    ) / 2
 gold["giro_estoque"] = dividir(gold["custo"].abs(), gold["estoque_medio"])
 gold["prazo_estoque_dias"] = dividir(365, gold["giro_estoque"])
 
@@ -78,9 +96,19 @@ gold["prazo_estoque_dias"] = dividir(365, gold["giro_estoque"])
 gold["patrimonio_medio"] = gold.groupby("empresa")["patrimonio"].transform(
     lambda s: (s + s.shift(1)) / 2
 )
+if "patrimonio_anterior" in gold:
+    patrimonio_inicial = gold["patrimonio_anterior"].notna()
+    gold.loc[patrimonio_inicial, "patrimonio_medio"] = (
+        gold.loc[patrimonio_inicial, "patrimonio"] + gold.loc[patrimonio_inicial, "patrimonio_anterior"]
+    ) / 2
 gold["ativo_medio"] = gold.groupby("empresa")["ativo_total"].transform(
     lambda s: (s + s.shift(1)) / 2
 )
+if "ativo_total_anterior" in gold:
+    ativo_inicial = gold["ativo_total_anterior"].notna()
+    gold.loc[ativo_inicial, "ativo_medio"] = (
+        gold.loc[ativo_inicial, "ativo_total"] + gold.loc[ativo_inicial, "ativo_total_anterior"]
+    ) / 2
 gold["roe"] = dividir(gold["lucro_liquido"], gold["patrimonio_medio"])
 gold["roa"] = dividir(gold["lucro_liquido"], gold["ativo_medio"])
 
@@ -91,6 +119,7 @@ gold.loc[sem_media, "roe_status"] = "não calculável - sem saldo anterior"
 gold.loc[pl_negativo, "roe_status"] = "não interpretável - PL médio negativo"
 gold.loc[sem_media | pl_negativo, "roe"] = None
 
+gold = gold.drop(columns=[c for c in gold.columns if c.endswith("_anterior")])
 gold = gold.replace([float("inf"), float("-inf")], None)
 
 out = BASE / "gold" / "comparative"
