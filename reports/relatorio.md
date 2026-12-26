@@ -1,0 +1,68 @@
+# Analise comparativa: Americanas, Magalu e Renner (2023 a 2025)
+
+Indicadores calculados a partir das DFPs consolidadas (CVM), pipeline
+Bronze, Silver e Gold. Valores de 2025 conforme a DFP mais recente
+disponivel na base.
+
+## Margens
+
+![Margens](figuras/margens.png)
+
+A Renner opera em outro patamar de margem bruta, entre 60,2% e 61,7%,
+contra cerca de 30% de Magalu e Americanas, reflexo do modelo de moda
+com marca propria contra o varejo generalista. Na margem liquida, a
+Renner tambem lidera de forma consistente, de 7,2% a 9,2%. O pico de
+57,7% da Americanas em 2024 nao e desempenho operacional: e o ganho
+contabil da reestruturacao de dividas, e em 2025 a margem volta a
+negativa, -2,2%.
+
+## Rentabilidade
+
+![Rentabilidade](figuras/rentabilidade.png)
+
+O ROE da Renner sobe de 9,7% para 13,7% no periodo. O da Magalu se
+recupera de -9,7% em 2023 para 1,8% em 2025, ainda baixo. O ROE da
+Americanas nao e interpretavel em 2023 e 2024 porque o patrimonio
+liquido medio era negativo; em 2025, ja com PL recomposto, marca
+-5,6%. O ROA de 37,2% da Americanas em 2024 tem a mesma origem do
+pico de margem: reestruturacao, nao operacao.
+
+## Estoque
+
+![Prazo de estoque](figuras/prazo_estoque.png)
+
+A Renner tem o maior prazo medio de estoque, de 121 para 114 dias,
+compatível com colecoes de moda. A Magalu melhora de 105 para 99 dias.
+A Americanas reduz de 99 para 76 dias, movimento esperado numa empresa
+encolhendo a operacao e girando o estoque existente.
+
+## Endividamento
+
+![Endividamento](figuras/endividamento.png)
+
+Em 2023, a divida liquida da Americanas equivalia a 1,46 vez a receita
+anual. Apos a reestruturacao, cai para 0,05 em 2024 e 0,09 em 2025.
+A Magalu fica entre 0,07 e 0,13. A Renner tem divida liquida negativa
+nos tres anos, entre -0,07 e -0,04: o caixa supera a divida bruta.
+
+## Conversao de caixa
+
+![Conversao de caixa](figuras/conversao_caixa.png)
+
+Conversao e o FCO ajustado dividido pelo lucro liquido. O ajuste soma
+de volta o fluxo de fornecedores-convenio (risco sacado) classificado
+no financiamento, sem o qual o FCO da Magalu nao seria comparavel.
+Anos com lucro negativo sao marcados como nao interpretaveis e nao
+aparecem no grafico. A Renner converte entre 1,9 e 2,7 vezes o lucro
+em caixa operacional. Os valores da Magalu, 7,8 e 11,0, dizem menos
+sobre geracao de caixa e mais sobre o denominador: o lucro liquido e
+muito pequeno, 1,2% e 0,5% de margem. A Americanas em 2024 converte
+-0,43: lucro contabil positivo da reestruturacao com caixa operacional
+negativo, a assinatura classica de ganho nao caixa.
+
+## Limitacoes
+
+- Tres anos e tres empresas: leitura de tendencia, nao de ciclo.
+- Indicadores de balanco usam saldos medios quando ha ano anterior.
+- ROE e conversao sao suprimidos quando o denominador perde sentido
+  economico, em vez de exibidos como numero.
