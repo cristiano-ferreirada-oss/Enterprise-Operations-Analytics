@@ -1,3 +1,13 @@
+# Enterprise Operations Analytics
+
+Pipeline de dados financeiros (Bronze, Silver e Gold) a partir das
+DFPs da CVM, comparando Americanas, Magalu e Renner entre 2023 e 2025.
+
+![Margens](reports/figuras/margens.png)
+
+Relatório completo, com os cinco gráficos e a interpretação de cada
+indicador: [reports/relatorio.md]
+
 ## O problema de negócio
 
 ### Por que analisar?
@@ -62,7 +72,7 @@ Os indicadores da Gold são margem bruta, margem líquida, FCO publicado e ajust
 
 ## Como rodar
 
-Pré-requisitos: Python 3.14 e os pacotes de `requirements.txt` (apenas pandas).
+Pré-requisito: Python 3.11 ou superior.
 
 Os dados não estão versionados neste repositório. Eles vêm do portal de dados abertos da CVM, conjunto de Demonstrações Financeiras Padronizadas (DFP) de companhias abertas. Baixe os arquivos `dfp_cia_aberta_2023.zip`, `dfp_cia_aberta_2024.zip` e `dfp_cia_aberta_2025.zip` em https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/ e extraia cada um na pasta do seu ano:
 
@@ -75,12 +85,14 @@ data/raw/cvm/2025/dfp_cia_aberta_*_2025.csv
 Depois, na raiz do projeto:
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python ingestion/load_bronze.py
-python transformations/bronze_to_silver.py
-python transformations/silver_to_gold.py
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe ingestion\load_bronze.py
+.\.venv\Scripts\python.exe transformations\bronze_to_silver.py
+.\.venv\Scripts\python.exe transformations\silver_to_gold.py
+.\.venv\Scripts\python.exe visualizations\graficos.py
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-O resultado final é `data/gold/comparative/indicadores_comparativo.csv`, com uma linha por empresa e ano.
+Os gráficos são gerados em `reports/figuras` e a interpretação está em
+[reports/relatorio.md](reports/relatorio.md).
