@@ -49,9 +49,10 @@ nos tres anos, entre -0,07 e -0,04: o caixa supera a divida bruta.
 
 ![Conversao de caixa](figuras/conversao_caixa.png)
 
-Conversao e o FCO ajustado dividido pelo lucro liquido. O ajuste soma
-de volta o fluxo de fornecedores-convenio (risco sacado) classificado
-no financiamento, sem o qual o FCO da Magalu nao seria comparavel.
+Uma nota metodológica: o FCO publicado da Magazine Luiza em 2024 e 2025 é de cerca de R$ 15,8 bilhões, valor não diretamente comparável ao das demais empresas. A companhia apresenta o fluxo bruto da operação de fornecedores-convênio (risco sacado), com a entrada na variação de fornecedores do fluxo operacional e a saída, de R$ 12,3 bilhões em 2024 e R$ 13,5 bilhões em 2025, no fluxo de financiamento. Para reduzir essa distorção específica e melhorar a comparabilidade, a camada Gold mantém o FCO publicado e calcula o fco_ajustado_risco_sacado. Como no arquivo da CVM o pagamento registrado no financiamento tem sinal negativo, o cálculo é o FCO publicado somado a esse pagamento, o que equivale a subtrair o valor absoluto da saída. É sobre esse indicador que a conversão de caixa é calculada. Americanas e Renner não apresentam essa conta, então nelas o valor ajustado é igual ao publicado.
+
+Esse indicador não reproduz o FCO ajustado divulgado pela própria Magazine Luiza. Na medida gerencial da companhia, o ajuste considera tanto fornecedores-convênio quanto recebíveis de cartão de crédito. Este projeto opta por ajustar somente o fluxo de fornecedores-convênio, a partir das contas da DFP. A diferença aparece nos números: em 2024, a Magalu informa FCO ajustado de R$ 3,05 bilhões, enquanto o fco_ajustado_risco_sacado do projeto resulta em R$ 3,50 bilhões. Por isso, os dois valores não devem ser comparados diretamente.
+
 Anos com lucro negativo sao marcados como nao interpretaveis e nao
 aparecem no grafico. A Renner converte entre 1,9 e 2,7 vezes o lucro
 em caixa operacional. Os valores da Magalu, 7,8 e 11,0, dizem menos

@@ -59,7 +59,7 @@ def test_indicadores_com_valores_conhecidos():
     linha = gold.iloc[0]
     assert linha["margem_bruta"] == pytest.approx(0.4)
     assert linha["margem_liquida"] == pytest.approx(0.1)
-    assert linha["fco_ajustado"] == 120
+    assert linha["fco_ajustado_risco_sacado"] == 120
     assert linha["conversao_caixa"] == pytest.approx(1.2)
     assert linha["divida_liquida"] == 250
     assert linha["estoque_medio"] == 150

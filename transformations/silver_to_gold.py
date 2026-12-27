@@ -43,8 +43,8 @@ def calcular_indicadores(linhas):
     # 4) Caixa, endividamento e estoque
     # FCO ajustado: remove o fluxo bruto de fornecedores-convenio (risco sacado)
     # classificado no financiamento. Sem isso, o FCO da Magalu nao e comparavel.
-    gold["fco_ajustado"] = gold["fco"] + gold["fco_convenio"].fillna(0)
-    gold["conversao_caixa"] = dividir(gold["fco_ajustado"], gold["lucro_liquido"])
+    gold["fco_ajustado_risco_sacado"] = gold["fco"] + gold["fco_convenio"].fillna(0)
+    gold["conversao_caixa"] = dividir(gold["fco_ajustado_risco_sacado"], gold["lucro_liquido"])
     gold["conversao_status"] = "interpretável"
     lucro_negativo = gold["lucro_liquido"] <= 0
     gold.loc[lucro_negativo, "conversao_status"] = "não interpretável - lucro negativo"
