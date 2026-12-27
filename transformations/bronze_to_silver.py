@@ -47,11 +47,13 @@ for empresa in ["americanas", "renner", "magalu"]:
         raise ValueError(f"{empresa}: MOEDA inesperada: {moedas}")
 
     final["VL_CONTA"] = pd.to_numeric(final["VL_CONTA"], errors="coerce")
+    total_antes = len(final)
     final = final.dropna(subset=["VL_CONTA"])
+    descartadas = total_antes - len(final)
 
     destino = BASE / "silver" / empresa
     destino.mkdir(parents=True, exist_ok=True)
     final.to_csv(destino / f"{empresa}_silver.csv", index=False, sep=";", encoding="utf-8")
-    print(f"{empresa}: {len(final)} linhas -> silver pronto!")
+    print(f"{empresa}: {len(final)} linhas ({descartadas} descartadas sem VL_CONTA) -> silver pronto!")
 
 print("Silver pronto!")

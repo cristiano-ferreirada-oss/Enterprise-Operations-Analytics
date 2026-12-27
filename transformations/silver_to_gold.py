@@ -136,7 +136,11 @@ def main():
             dados = {"empresa": empresa, "ano": ano}
             for chave, codigo in MAPA.items():
                 achado = grupo[grupo["CD_CONTA"] == codigo]
-                dados[chave] = achado.iloc[0]["VL_CONTA"] if len(achado) else None
+                if len(achado):
+                    dados[chave] = achado.iloc[0]["VL_CONTA"]
+                else:
+                    dados[chave] = None
+                    print(f"AVISO: {empresa} {ano}: conta {codigo} ({chave}) não encontrada")
             dados["fco_convenio"] = extrair_fco_convenio(grupo)
             if ano == ano_inicial:
                 for chave in ["estoque", "ativo_total", "patrimonio"]:
