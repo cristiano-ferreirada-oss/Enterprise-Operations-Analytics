@@ -1,10 +1,12 @@
 import pandas as pd
+from pathlib import Path
 import pytest
 
-from silver_to_gold import (
+from transformations.silver_to_gold import (
     aplicar_escala,
     calcular_indicadores,
     dividir,
+    extrair_fco_convenio,
     selecionar_versao_mais_recente,
 )
 
@@ -53,6 +55,14 @@ def test_versao_mais_recente_vence():
     resultado = selecionar_versao_mais_recente(df)
     assert resultado["VL_CONTA"].tolist() == [200]
 
+def test_extrair_fco_convenio():
+    grupo = pd.DataFrame({
+        "CD_CONTA": ["6.03.01", "1.01.01"],
+        "DS_CONTA": ["Pagamentos a fornecedores - convênio", "Caixa"],
+        "VL_CONTA": [-12300, 500],
+    })
+    assert extrair_fco_convenio(grupo) == -12300
+    assert extrair_fco_convenio(grupo.iloc[[1]]) == 0
 
 def test_indicadores_com_valores_conhecidos():
     gold = calcular_indicadores([linha_base()])
@@ -83,3 +93,40 @@ def test_pl_medio_negativo_marca_roe_nao_interpretavel():
     linha = gold.iloc[0]
     assert pd.isna(linha["roe"])
     assert "PL médio negativo" in linha["roe_status"]
+
+
+def grupo_convenio(linhas):
+    return pd.DataFrame(linhas, columns=["CD_CONTA", "DS_CONTA", "VL_CONTA"])
+
+
+def test_extrai_convenio_do_financiamento():
+    grupo = grupo_convenio([
+        ("6.01.01", "Fornecedores - convênio", 12300),
+        ("6.03.05", "Fornecedores - convênio", -12300),
+    ])
+    assert extrair_fco_convenio(grupo) == -12300
+
+
+def test_sem_convenio_retorna_zero():
+    grupo = grupo_convenio([
+        ("6.03.01", "Empréstimos obtidos", 5000),
+    ])
+    assert extrair_fco_convenio(grupo) == 0
+
+
+def test_ignora_convenio_fora_do_financiamento():
+    grupo = grupo_convenio([
+        ("6.01.01", "Fornecedores - convênio", 12300),
+    ])
+    assert extrair_fco_convenio(grupo) == 0
+
+
+def test_gold_tem_nove_linhas_uma_por_empresa_e_ano():
+    caminho = Path("data/gold/comparative/indicadores_comparativo.csv")
+    if not caminho.exists():
+        pytest.skip("Gold ainda não gerada")
+    gold = pd.read_csv(caminho, sep=";")
+    assert len(gold) == 9
+    assert gold["empresa"].nunique() == 3
+    assert gold["ano"].nunique() == 3
+    assert not gold.duplicated(subset=["empresa", "ano"]).any()

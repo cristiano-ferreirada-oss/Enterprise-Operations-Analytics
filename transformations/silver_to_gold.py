@@ -95,6 +95,14 @@ def calcular_indicadores(linhas):
     gold = gold.replace([float("inf"), float("-inf")], None)
     return gold
 
+def extrair_fco_convenio(grupo):
+    """Fluxo de fornecedores-convênio no financiamento (6.03), ou 0 se ausente."""
+    convenio = grupo[
+        grupo["CD_CONTA"].str.startswith("6.03")
+        & grupo["DS_CONTA"].str.contains("fornecedores - conv", case=False, na=False)
+    ]
+    return convenio.iloc[0]["VL_CONTA"] if len(convenio) else 0
+
 def main():
     linhas = []
     saldos_anteriores = {}
@@ -129,11 +137,7 @@ def main():
             for chave, codigo in MAPA.items():
                 achado = grupo[grupo["CD_CONTA"] == codigo]
                 dados[chave] = achado.iloc[0]["VL_CONTA"] if len(achado) else None
-            convenio = grupo[
-                grupo["CD_CONTA"].str.startswith("6.03")
-                & grupo["DS_CONTA"].str.contains("fornecedores - conv", case=False, na=False)
-            ]
-            dados["fco_convenio"] = convenio.iloc[0]["VL_CONTA"] if len(convenio) else 0
+            dados["fco_convenio"] = extrair_fco_convenio(grupo)
             if ano == ano_inicial:
                 for chave in ["estoque", "ativo_total", "patrimonio"]:
                     dados[f"{chave}_anterior"] = saldos_anteriores[empresa][chave]
