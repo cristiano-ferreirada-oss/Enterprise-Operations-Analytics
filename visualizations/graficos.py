@@ -71,8 +71,9 @@ def main():
     desenhar(ax, df, "divida_liquida_receita", "Dívida líquida / receita")
     salvar(fig, "endividamento.png")
 
-    fig, ax = plt.subplots(figsize=(7, 4))
-    desenhar(ax, df, "conversao_caixa", "Conversão de caixa (FCO ajustado / lucro líquido)")
+    fig, eixos = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
+    desenhar(eixos[0], df[df["empresa"] != "magalu"], "conversao_caixa", "Conversão de caixa: Renner e Americanas")
+    desenhar(eixos[1], df[df["empresa"] == "magalu"], "conversao_caixa", "Magalu (escala própria)")
     salvar(fig, "conversao_caixa.png")
 
     print("Gráficos prontos!")

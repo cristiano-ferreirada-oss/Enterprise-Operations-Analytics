@@ -1,8 +1,8 @@
-# Analise comparativa: Americanas, Magalu e Renner (2023 a 2025)
+# Análise comparativa: Americanas, Magalu e Renner (2023 a 2025)
 
 Indicadores calculados a partir das DFPs consolidadas (CVM), pipeline
 Bronze, Silver e Gold. Valores de 2025 conforme a DFP mais recente
-disponivel na base.
+disponível na base.
 
 ## Margens
 
@@ -10,63 +10,63 @@ disponivel na base.
 
 A Renner opera em outro patamar de margem bruta, entre 60,2% e 61,7%,
 contra cerca de 30% de Magalu e Americanas, reflexo do modelo de moda
-com marca propria contra o varejo generalista. Na margem liquida, a
-Renner tambem lidera de forma consistente, de 7,2% a 9,2%. Enquanto a
-Americanas alterna prejuizo (-15,2% em 2023 e -2,2% em 2025) com um
-lucro atipico em 2024 (57,7%). Superior a propria margem bruta do ano.
+com marca própria contra o varejo generalista. Na margem líquida, a
+Renner também lidera de forma consistente, de 7,2% a 9,2%. Enquanto a
+Americanas alterna prejuízo (-15,2% em 2023 e -2,2% em 2025) com um
+lucro atípico em 2024 (57,7%), superior à própria margem bruta do ano.
 Esse lucro não veio das vendas: o resultado financeiro de 2024 foi positivo em R$ 12,3 bilhões, impulsionado pelo haircut de R$ 12,2 bilhões na novação da dívida com credores financeiros no âmbito do plano de recuperação judicial (Americanas, DFP 2024, nota 1 e relatório da administração).
 
 ## Rentabilidade
 
 ![Rentabilidade](figuras/rentabilidade.png)
 
-O ROE da Renner sobe de 9,7% para 13,7% no periodo. O da Magalu se
+O ROE da Renner sobe de 9,7% para 13,7% no período. O da Magalu se
 recupera de -9,7% em 2023 para 1,8% em 2025, ainda baixo. O ROE da
-Americanas nao e interpretavel em 2023 e 2024 porque o patrimonio
-liquido medio era negativo; em 2025, ja com PL recomposto, marca
+Americanas não é interpretável em 2023 e 2024 porque o patrimônio
+líquido médio era negativo; em 2025, já com PL recomposto, marca
 -5,6%. O ROA de 37,2% da Americanas em 2024 tem a mesma origem do
-pico de margem: reestruturacao, nao operacao.
+pico de margem: reestruturação, não operação.
 
 ## Estoque
 
 ![Prazo de estoque](figuras/prazo_estoque.png)
 
-A Renner tem o maior prazo medio de estoque, de 121 para 114 dias,
-compatível com colecoes de moda. A Magalu melhora de 105 para 99 dias.
+A Renner tem o maior prazo médio de estoque, de 121 para 114 dias,
+compatível com coleções de moda. A Magalu melhora de 105 para 99 dias.
 A Americanas reduz de 99 para 76 dias, movimento esperado numa empresa
-encolhendo a operacao e girando o estoque existente.
+encolhendo a operação e girando o estoque existente.
 
 ## Endividamento
 
 ![Endividamento](figuras/endividamento.png)
 
-Em 2023, a divida liquida da Americanas equivalia a 1,46 vez a receita
-anual. Apos a reestruturacao, cai para 0,05 em 2024 e 0,09 em 2025.
-A Magalu fica entre 0,07 e 0,13. A Renner tem divida liquida negativa
-nos tres anos, entre -0,07 e -0,04: o caixa supera a divida bruta.
+Em 2023, a dívida líquida da Americanas equivalia a 1,46 vez a receita
+anual. Após a reestruturação, cai para 0,05 em 2024 e 0,09 em 2025.
+A Magalu fica entre 0,07 e 0,13. A Renner tem dívida líquida negativa
+nos três anos, entre -0,07 e -0,04: o caixa supera a dívida bruta.
 
-## Conversao de caixa
+## Conversão de caixa
 
-![Conversao de caixa](figuras/conversao_caixa.png)
+![Conversão de caixa](figuras/conversao_caixa.png)
 
 Uma nota metodológica: o FCO publicado da Magazine Luiza em 2024 e 2025 é de cerca de R$ 15,8 bilhões, valor não diretamente comparável ao das demais empresas. A companhia apresenta o fluxo bruto da operação de fornecedores-convênio (risco sacado), com a entrada na variação de fornecedores do fluxo operacional e a saída, de R$ 12,3 bilhões em 2024 e R$ 13,5 bilhões em 2025, no fluxo de financiamento. Para reduzir essa distorção específica e melhorar a comparabilidade, a camada Gold mantém o FCO publicado e calcula o fco_ajustado_risco_sacado. Como no arquivo da CVM o pagamento registrado no financiamento tem sinal negativo, o cálculo é o FCO publicado somado a esse pagamento, o que equivale a subtrair o valor absoluto da saída. É sobre esse indicador que a conversão de caixa é calculada. Americanas e Renner não apresentam essa conta, então nelas o valor ajustado é igual ao publicado.
 
 Esse indicador não reproduz o FCO ajustado divulgado pela própria Magazine Luiza (Magazine Luiza, Formulário de Referência 2025, p. 71). Na medida gerencial da companhia, o ajuste considera tanto fornecedores-convênio quanto recebíveis de cartão de crédito. Este projeto opta por ajustar somente o fluxo de fornecedores-convênio, a partir das contas da DFP. A diferença aparece nos números: em 2024, a Magalu informa FCO ajustado de R$ 3,05 bilhões, enquanto o fco_ajustado_risco_sacado do projeto resulta em R$ 3,50 bilhões. Por isso, os dois valores não devem ser comparados diretamente.
 
-Anos com lucro negativo sao marcados como nao interpretaveis e nao
-aparecem no grafico. A Renner converte entre 1,9 e 2,7 vezes o lucro
+Anos com lucro negativo são marcados como não interpretáveis e não
+aparecem no gráfico. A Renner converte entre 1,9 e 2,7 vezes o lucro
 em caixa operacional. Os valores da Magalu, 7,8 e 11,0, dizem menos
-sobre geracao de caixa e mais sobre o denominador: o lucro liquido e
+sobre geração de caixa e mais sobre o denominador: o lucro líquido é
 muito pequeno, 1,2% e 0,5% de margem. A Americanas em 2024 converte
--0,43: lucro contabil positivo da reestruturacao com caixa operacional
-negativo, a assinatura classica de ganho nao caixa.
+-0,43: lucro contábil positivo da reestruturação com caixa operacional
+negativo, a assinatura clássica de ganho não caixa.
 
-## Limitacoes
+## Limitações
 
-- Tres anos e tres empresas: leitura de tendencia, nao de ciclo.
-- Indicadores de balanco usam saldos medios quando ha ano anterior.
-- ROE e conversao sao suprimidos quando o denominador perde sentido
-  economico, em vez de exibidos como numero.
+- Três anos e três empresas: leitura de tendência, não de ciclo.
+- Indicadores de balanço usam saldos médios quando há ano anterior.
+- ROE e conversão são suprimidos quando o denominador perde sentido
+  econômico, em vez de exibidos como número.
 
 ## Fontes
 
