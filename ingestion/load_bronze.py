@@ -2,16 +2,22 @@ import pandas as pd
 from pathlib import Path
 
 BASE = Path("data")
-EMPRESAS = {
-    "americanas": "AMERICANAS",
-    "renner": "RENNER",
-    "magalu": "MAGAZINE LUIZA",
+
+# Filtro por codigo CVM, nao por nome: "AMERICANAS" casa duas companhias.
+# Americanas e uma emenda: Lojas Americanas consolidada (8087) ate 2020,
+# Americanas S.A. ex-B2W (20990) de 2021 em diante, apos a fusao.
+CODIGOS = {
+    "renner": 8133,
+    "magalu": 22470,
 }
 
-for ano in [2023, 2024, 2025]:
+def codigo_americanas(ano):
+    return 8087 if ano <= 2020 else 20990
+
+for ano in range(2017, 2026):
     pasta_raw = BASE / "raw" / "cvm" / str(ano)
-    # pega só os consolidados (_con_)
     arquivos = list(pasta_raw.glob("*_con_*.csv"))
+    codigos = dict(CODIGOS, americanas=codigo_americanas(ano))
 
     for arquivo in arquivos:
         print(f"Lendo {arquivo.name}...")
@@ -19,10 +25,8 @@ for ano in [2023, 2024, 2025]:
             arquivo, sep=";", encoding="latin1", low_memory=False
         )
 
-        for pasta_empresa, termo in EMPRESAS.items():
-            filtrado = df[
-                df["DENOM_CIA"].str.contains(termo, case=False, na=False)
-            ]
+        for pasta_empresa, codigo in codigos.items():
+            filtrado = df[df["CD_CVM"] == codigo]
 
             if len(filtrado) == 0:
                 continue

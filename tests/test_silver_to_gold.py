@@ -121,12 +121,11 @@ def test_ignora_convenio_fora_do_financiamento():
     assert extrair_fco_convenio(grupo) == 0
 
 
-def test_gold_tem_nove_linhas_uma_por_empresa_e_ano():
+def test_gold_tem_27_linhas_uma_por_empresa_e_ano():
     caminho = Path("data/gold/comparative/indicadores_comparativo.csv")
     if not caminho.exists():
         pytest.skip("Gold ainda não gerada")
     gold = pd.read_csv(caminho, sep=";")
-    assert len(gold) == 9
-    assert gold["empresa"].nunique() == 3
-    assert gold["ano"].nunique() == 3
-    assert not gold.duplicated(subset=["empresa", "ano"]).any()
+    assert len(gold) == 27
+    for empresa, grupo in gold.groupby("empresa"):
+        assert sorted(grupo["ano"]) == list(range(2017, 2026)), empresa
