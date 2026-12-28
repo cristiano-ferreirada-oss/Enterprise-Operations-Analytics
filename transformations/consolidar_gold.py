@@ -2,7 +2,8 @@ import pandas as pd
 from pathlib import Path
 
 BASE = ["empresa", "ano", "receita", "custo", "lucro_bruto",
-        "resultado_operacional", "lucro_liquido", "fco", "caixa",
+        "resultado_operacional", "lucro_liquido", "fco",
+        "fco_ajustado_risco_sacado", "caixa",
         "estoque", "ativo_total", "patrimonio",
         "divida_bruta", "divida_liquida", "pais", "moeda"]
 
@@ -11,6 +12,8 @@ br["pais"] = "BR"
 br["moeda"] = "BRL"
 
 us = pd.read_csv("data/gold/comparative/indicadores_eua.csv", sep=";")
+if "fco_ajustado_risco_sacado" not in us.columns:
+    us["fco_ajustado_risco_sacado"] = us["fco"]
 # EUA traz 2016 como base das medias; Brasil ja traz as medias prontas,
 # mas aqui tudo e recalculado com a mesma formula.
 # Para o Brasil, 2017 fica sem media nesta consolidacao se nao houver 2016:
@@ -39,7 +42,7 @@ geral["giro_estoque"] = geral["custo"].abs() / geral["estoque_medio"]
 geral["prazo_estoque_dias"] = 365 / geral["giro_estoque"]
 geral["roa"] = geral["lucro_liquido"] / geral["ativo_medio"]
 
-geral["conversao_caixa"] = geral["fco"] / geral["lucro_liquido"]
+geral["conversao_caixa"] = geral["fco_ajustado_risco_sacado"] / geral["lucro_liquido"]
 geral.loc[geral["lucro_liquido"] <= 0, "conversao_caixa"] = pd.NA
 geral["conversao_status"] = "interpretável"
 geral.loc[geral["lucro_liquido"] <= 0, "conversao_status"] = \

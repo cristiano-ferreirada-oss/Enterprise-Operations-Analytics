@@ -74,7 +74,7 @@ Renner e as três americanas convertem entre 1,8 e 2,2 vezes o lucro
 em caixa operacional em 2025. A Americanas queimou caixa em 2023 e
 2024, com conversão de -0,43 no ano do lucro contábil da
 reestruturação: o lucro não virou caixa. A Magalu gera caixa
-positivo, mas a conversão é extrema e instável, 76,8 em 2025, porque
+positivo, mas a conversão é alta e instável, 11,0 em 2025, porque
 o lucro líquido é quase zero diante da depreciação.
 
 Nota metodológica: o FCO publicado da Magalu em 2024 e 2025 é de

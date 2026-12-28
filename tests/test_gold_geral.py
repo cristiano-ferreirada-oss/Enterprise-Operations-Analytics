@@ -41,3 +41,10 @@ def test_walmart_receita_2025_acima_de_600bi(gold):
 def test_macys_prejuizo_em_2020(gold):
     m = gold[(gold["empresa"] == "macys") & (gold["ano"] == 2020)]
     assert m["lucro_liquido"].iloc[0] < 0
+
+
+def test_conversao_magalu_usa_fco_ajustado(gold):
+    m = gold[(gold["empresa"] == "magalu") & (gold["ano"] == 2025)].iloc[0]
+    esperado = m["fco_ajustado_risco_sacado"] / m["lucro_liquido"]
+    assert m["conversao_caixa"] == pytest.approx(esperado)
+    assert m["conversao_caixa"] < 20

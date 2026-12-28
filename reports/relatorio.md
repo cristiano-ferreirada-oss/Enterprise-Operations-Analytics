@@ -103,7 +103,7 @@ valores não devem ser comparados diretamente.
 Anos com lucro negativo são marcados como não interpretáveis e não
 aparecem no gráfico. Em 2025 as americanas convertem entre 1,8 e
 2,2 vezes o lucro em caixa operacional, faixa parecida com a da
-Renner (1,9). Os valores extremos da Magalu, como 76,8 em 2025,
+Renner (1,9). Os valores altos da Magalu, como 11,0 em 2025,
 dizem menos sobre geração de caixa e mais sobre o denominador:
 lucro líquido quase zero. A Americanas em 2024 converte -0,43,
 lucro contábil da reestruturação com caixa operacional negativo,
