@@ -158,3 +158,28 @@ def test_sintetico_medias_br_2017_preservadas(sintetico):
     assert m["estoque_medio"] == pytest.approx(18.0)
     assert m["patrimonio_medio"] == pytest.approx(48.0)
     assert m["ativo_medio"] == pytest.approx(190.0)
+
+
+def test_roe_americanas_2024_pl_fechamento_positivo_media_negativa():
+    # Caso real: PL sai de -28,85 bi (2023) para +4,97 bi (2024) apos a
+    # reestruturacao, mas a media do periodo segue negativa (-11,94 bi).
+    # ROE calculado daria -69% num ano de lucro de 8,28 bi.
+    br = pd.DataFrame([
+        _linha(empresa="americanas", ano=2023, lucro_liquido=-2.272e9,
+               patrimonio=-28.85e9),
+        _linha(empresa="americanas", ano=2024, lucro_liquido=8.281e9,
+               patrimonio=4.97e9),
+    ])
+    us = pd.DataFrame([
+        _linha(empresa="walmart", ano=2023, pais="US", moeda="USD"),
+        _linha(empresa="walmart", ano=2024, pais="US", moeda="USD"),
+    ]).drop(columns=["fco_ajustado_risco_sacado",
+                     "estoque_medio", "patrimonio_medio", "ativo_medio"])
+    geral = consolidar(br, us)
+    a = geral[(geral["empresa"] == "americanas")
+              & (geral["ano"] == 2024)].iloc[0]
+    assert a["lucro_liquido"] > 0
+    assert a["patrimonio"] > 0
+    assert a["patrimonio_medio"] == pytest.approx(-11.94e9)
+    assert pd.isna(a["roe"])
+    assert "PL médio negativo" in a["roe_status"]
