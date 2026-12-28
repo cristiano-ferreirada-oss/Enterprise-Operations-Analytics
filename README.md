@@ -145,6 +145,24 @@ dos dois lados, para o Brasil e os EUA ficarem comparáveis.
 
 ## Como reproduzir
 
+### Pré-requisito: DFPs da CVM (entrada manual)
+
+Os dados brasileiros não são baixados por script. Baixe os ZIPs anuais
+das DFPs no Portal de Dados Abertos da CVM
+(https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp), um por ano, de
+2017 a 2025:
+
+https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_{ano}.zip
+
+Extraia cada ZIP em `data/raw/cvm/{ano}/`, mantendo os nomes originais
+(ex.: `dfp_cia_aberta_BPA_con_2017.csv`). A pasta `data/raw/` é ignorada
+pelo Git. O `ingestion/load_bronze.py` lê apenas os arquivos consolidados
+`*_con_*.csv` de cada ano e filtra as empresas pelo código CVM; os
+arquivos individuais (`*_ind_*`) podem ficar na pasta, são ignorados.
+Sem essa etapa, o primeiro comando abaixo não encontra entrada num
+clone limpo. Os dados dos EUA, em contraste, são baixados pelo
+`ingestion/download_edgar.py`.
+
 ```powershell
 python ingestion/load_bronze.py
 python transformations/bronze_to_silver.py
@@ -162,8 +180,17 @@ python -m pytest -q
 ```
 
 A suíte tem 23 testes cobrindo a Silver, a Gold comparativa e a
-Gold geral, incluindo testes sintéticos da consolidação que não dependem
-dos CSVs gerados em data/gold.
+Gold geral, todos sintéticos, sem depender dos CSVs gerados em data/:
+roda verde num clone limpo. Depois de gerar a Gold, valide também o
+arquivo real (54 linhas, grade empresa x ano completa, campos
+essenciais preenchidos) com:
+
+```powershell
+python -m pytest -m gold_real
+```
+
+Esses 3 testes ficam fora da suíte padrão pelo marker `gold_real`
+(ver `pytest.ini`).
 
 ## Limitações
 
