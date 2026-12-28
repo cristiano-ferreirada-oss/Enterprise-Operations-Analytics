@@ -134,3 +134,42 @@ data/gold/comparative/indicadores_us.csv
   -> transformations/consolidar_gold.py
 data/gold/comparative/indicadores_geral.csv   6 empresas, 54 linhas
 ```
+
+Os indicadores da Gold geral são calculados em
+`transformations/consolidar_gold.py`: margem bruta e líquida,
+dívida líquida sobre receita, giro e prazo de estoque, ROA, ROE e
+conversão de caixa. A conversão usa o FCO ajustado de risco sacado
+dos dois lados, para o Brasil e os EUA ficarem comparáveis.
+
+## Como reproduzir
+
+```powershell
+python ingestion/load_bronze.py
+python transformations/bronze_to_silver.py
+python transformations/silver_to_gold.py
+python ingestion/download_edgar.py
+python transformations/edgar_to_gold.py
+python transformations/consolidar_gold.py
+python visualizations/graficos.py
+```
+
+## Testes
+
+```powershell
+python -m pytest -q
+```
+
+## Limitações
+
+A suíte tem 18 testes cobrindo a Silver, a Gold comparativa e a
+Gold geral, incluindo a conversão de caixa com FCO ajustado.
+
+A comparação Brasil x EUA mistura regimes contábeis diferentes
+(IFRS e US GAAP) e moedas diferentes; os indicadores são razões,
+o que reduz, mas não elimina, essa diferença.
+
+Conversão de caixa fica instável quando o lucro líquido é perto
+de zero, como na Magalu em 2025.
+
+Os dados da CVM são as DFPs consolidadas como publicadas; não há
+reapresentação retroativa além da que a própria CVM entrega.
