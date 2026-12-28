@@ -159,17 +159,17 @@ python visualizations/graficos.py
 python -m pytest -q
 ```
 
-## Limitações
-
 A suíte tem 18 testes cobrindo a Silver, a Gold comparativa e a
 Gold geral, incluindo a conversão de caixa com FCO ajustado.
 
-A comparação Brasil x EUA mistura regimes contábeis diferentes
-(IFRS e US GAAP) e moedas diferentes; os indicadores são razões,
-o que reduz, mas não elimina, essa diferença.
+## Limitações
 
-Conversão de caixa fica instável quando o lucro líquido é perto
-de zero, como na Magalu em 2025.
+- A comparação Brasil x EUA mistura regimes contábeis diferentes
+  (IFRS e US GAAP) e moedas diferentes; os indicadores são razões,
+  o que reduz, mas não elimina, essa diferença.
 
-Os dados da CVM são as DFPs consolidadas como publicadas; não há
-reapresentação retroativa além da que a própria CVM entrega.
+- Conversão de caixa fica instável quando o lucro líquido é perto
+  de zero, como na Magalu em 2025.
+
+- Os dados da CVM são as DFPs consolidadas como publicadas; não há
+  reapresentação retroativa além da que a própria CVM entrega.
