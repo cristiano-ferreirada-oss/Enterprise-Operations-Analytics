@@ -173,6 +173,18 @@ python transformations/consolidar_gold.py
 python visualizations/graficos.py
 ```
 
+﻿## Camada SQL analítica
+
+Sobre a Gold consolidada há um modelo relacional em SQLite (sem
+instalação extra, vem com o Python), pensado como a base que alimenta
+o BI: `dim_empresa` (empresa, país, moeda) e `fato_indicadores`, com
+grão de uma linha por empresa x ano travado por chave primária. O
+schema está em `sql/schema.sql` e a carga, idempotente, em
+`sql/carregar_gold.py`:
+
+```powershell
+python sql/carregar_gold.py
+python sql/executar.py sql/consultas/01_margem_por_pais.sql
 ## Testes
 
 ```powershell
