@@ -48,3 +48,77 @@ def test_conversao_magalu_usa_fco_ajustado(gold):
     esperado = m["fco_ajustado_risco_sacado"] / m["lucro_liquido"]
     assert m["conversao_caixa"] == pytest.approx(esperado)
     assert m["conversao_caixa"] < 20
+
+
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location(
+    "consolidar_gold", Path("transformations/consolidar_gold.py"))
+_modulo = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_modulo)
+consolidar = _modulo.consolidar
+
+
+def _linha(**kw):
+    base = dict(empresa="magalu", ano=2017, receita=100.0, custo=-60.0,
+                lucro_bruto=40.0, resultado_operacional=15.0,
+                lucro_liquido=10.0, fco=158.0,
+                fco_ajustado_risco_sacado=35.0, caixa=20.0, estoque=20.0,
+                ativo_total=200.0, patrimonio=50.0, divida_bruta=30.0,
+                divida_liquida=10.0, pais="BR", moeda="BRL",
+                estoque_medio=18.0, patrimonio_medio=48.0,
+                ativo_medio=190.0)
+    base.update(kw)
+    return base
+
+
+@pytest.fixture
+def sintetico():
+    br = pd.DataFrame([
+        _linha(),
+        _linha(ano=2018, lucro_liquido=-5.0, estoque=30.0,
+               ativo_total=210.0, patrimonio=-70.0),
+    ])
+    us = pd.DataFrame([
+        _linha(empresa="walmart", ano=2016, pais="US", moeda="USD",
+               estoque=10.0, patrimonio=40.0, ativo_total=100.0),
+        _linha(empresa="walmart", ano=2017, pais="US", moeda="USD",
+               receita=200.0, custo=-150.0, lucro_bruto=50.0,
+               lucro_liquido=20.0, fco=30.0, estoque=14.0,
+               patrimonio=60.0, ativo_total=120.0),
+    ]).drop(columns=["fco_ajustado_risco_sacado",
+                     "estoque_medio", "patrimonio_medio", "ativo_medio"])
+    return consolidar(br, us)
+
+
+def test_sintetico_conversao_usa_fco_ajustado(sintetico):
+    m = sintetico[(sintetico["empresa"] == "magalu")
+                  & (sintetico["ano"] == 2017)].iloc[0]
+    assert m["conversao_caixa"] == pytest.approx(35.0 / 10.0)
+    assert m["conversao_status"] == "interpretável"
+
+
+def test_sintetico_lucro_negativo_sem_conversao_nem_roe(sintetico):
+    m = sintetico[(sintetico["empresa"] == "magalu")
+                  & (sintetico["ano"] == 2018)].iloc[0]
+    assert pd.isna(m["conversao_caixa"])
+    assert "lucro negativo" in m["conversao_status"]
+    assert pd.isna(m["roe"])
+    assert "PL médio negativo" in m["roe_status"]
+
+
+def test_sintetico_eua_sem_ajustado_usa_fco_e_media_de_2016(sintetico):
+    assert sintetico["ano"].min() == 2017
+    w = sintetico[sintetico["empresa"] == "walmart"].iloc[0]
+    assert w["conversao_caixa"] == pytest.approx(30.0 / 20.0)
+    assert w["estoque_medio"] == pytest.approx(12.0)
+    assert w["prazo_estoque_dias"] == pytest.approx(365 / (150.0 / 12.0))
+    assert w["roe"] == pytest.approx(20.0 / 50.0)
+
+
+def test_sintetico_medias_br_2017_preservadas(sintetico):
+    m = sintetico[(sintetico["empresa"] == "magalu")
+                  & (sintetico["ano"] == 2017)].iloc[0]
+    assert m["estoque_medio"] == pytest.approx(18.0)
+    assert m["patrimonio_medio"] == pytest.approx(48.0)
+    assert m["ativo_medio"] == pytest.approx(190.0)

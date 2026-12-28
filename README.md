@@ -85,6 +85,8 @@ financiamento. A Gold mantém o FCO publicado e calcula o
 `fco_ajustado_risco_sacado`, que remove esse fluxo bruto; é sobre o
 ajustado que a conversão é calculada.
 
+Esse ajuste não reproduz o FCO ajustado divulgado pela própria Magazine Luiza (Formulário de Referência 2025, p. 71), cuja medida gerencial ajusta também recebíveis de cartão de crédito: em 2024 a companhia informa R$ 3,05 bilhões, contra R$ 3,50 bilhões do fco_ajustado_risco_sacado do projeto, e os dois valores não devem ser comparados diretamente.
+
 ### 4. Endividamento
 
 Em 2023 a Americanas devia 1,46 vez a receita anual; após a
@@ -159,8 +161,9 @@ python visualizations/graficos.py
 python -m pytest -q
 ```
 
-A suíte tem 18 testes cobrindo a Silver, a Gold comparativa e a
-Gold geral, incluindo a conversão de caixa com FCO ajustado.
+A suíte tem 22 testes cobrindo a Silver, a Gold comparativa e a
+Gold geral, incluindo testes sintéticos da consolidação que não dependem
+dos CSVs gerados em data/gold.
 
 ## Limitações
 
