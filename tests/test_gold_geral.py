@@ -1,16 +1,61 @@
+import importlib.util
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-CAMINHO = Path("data/gold/comparative/indicadores_geral.csv")
+_spec = importlib.util.spec_from_file_location(
+    "consolidar_gold", Path("transformations/consolidar_gold.py"))
+_modulo = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_modulo)
+consolidar = _modulo.consolidar
+
+ESCALAS = {"americanas": 20e9, "magalu": 40e9, "renner": 15e9,
+           "macys": 25e9, "target": 100e9, "walmart": 500e9}
+
+
+def _serie(empresa, anos):
+    linhas = []
+    for ano in anos:
+        receita = ESCALAS[empresa] * 1.05 ** (ano - 2017)
+        lucro = receita * 0.05
+        fco = lucro * 1.8
+        ajustado = fco
+        if empresa == "macys" and ano == 2020:
+            lucro, fco, ajustado = -1e9, -0.5e9, -0.5e9
+        if empresa == "magalu" and ano == 2025:
+            lucro, ajustado, fco = 1e9, 11e9, 24.5e9
+        estoque = receita * 0.15
+        patrimonio = receita * 0.4
+        ativo = receita * 1.2
+        linhas.append(dict(
+            empresa=empresa, ano=ano, receita=receita,
+            custo=-receita * 0.7, lucro_bruto=receita * 0.3,
+            resultado_operacional=receita * 0.08, lucro_liquido=lucro,
+            fco=fco, fco_ajustado_risco_sacado=ajustado,
+            caixa=receita * 0.1, estoque=estoque, ativo_total=ativo,
+            patrimonio=patrimonio, divida_bruta=receita * 0.3,
+            divida_liquida=receita * 0.2,
+            pais="BR" if empresa in ("americanas", "magalu", "renner") else "US",
+            moeda="BRL" if empresa in ("americanas", "magalu", "renner") else "USD",
+            estoque_medio=estoque, patrimonio_medio=patrimonio,
+            ativo_medio=ativo))
+    return linhas
 
 
 @pytest.fixture
 def gold():
-    if not CAMINHO.exists():
-        pytest.skip("Gold geral ainda não gerada")
-    return pd.read_csv(CAMINHO, sep=";")
+    br = pd.DataFrame(
+        _serie("americanas", range(2017, 2026))
+        + _serie("magalu", range(2017, 2026))
+        + _serie("renner", range(2017, 2026)))
+    us = pd.DataFrame(
+        _serie("macys", range(2016, 2026))
+        + _serie("target", range(2016, 2026))
+        + _serie("walmart", range(2016, 2026))
+    ).drop(columns=["fco_ajustado_risco_sacado",
+                    "estoque_medio", "patrimonio_medio", "ativo_medio"])
+    return consolidar(br, us)
 
 
 def test_54_linhas_nove_por_empresa(gold):
@@ -48,15 +93,6 @@ def test_conversao_magalu_usa_fco_ajustado(gold):
     esperado = m["fco_ajustado_risco_sacado"] / m["lucro_liquido"]
     assert m["conversao_caixa"] == pytest.approx(esperado)
     assert m["conversao_caixa"] < 20
-
-
-import importlib.util
-
-_spec = importlib.util.spec_from_file_location(
-    "consolidar_gold", Path("transformations/consolidar_gold.py"))
-_modulo = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_modulo)
-consolidar = _modulo.consolidar
 
 
 def _linha(**kw):

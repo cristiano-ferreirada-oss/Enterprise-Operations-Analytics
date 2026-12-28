@@ -1,5 +1,4 @@
 import pandas as pd
-from pathlib import Path
 import pytest
 
 from transformations.silver_to_gold import (
@@ -122,10 +121,12 @@ def test_ignora_convenio_fora_do_financiamento():
 
 
 def test_gold_tem_27_linhas_uma_por_empresa_e_ano():
-    caminho = Path("data/gold/comparative/indicadores_comparativo.csv")
-    if not caminho.exists():
-        pytest.skip("Gold ainda não gerada")
-    gold = pd.read_csv(caminho, sep=";")
+    linhas = [
+        linha_base(empresa=empresa, ano=ano)
+        for empresa in ["americanas", "magalu", "renner"]
+        for ano in range(2017, 2026)
+    ]
+    gold = calcular_indicadores(linhas)
     assert len(gold) == 27
     for empresa, grupo in gold.groupby("empresa"):
         assert sorted(grupo["ano"]) == list(range(2017, 2026)), empresa
