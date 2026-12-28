@@ -131,7 +131,7 @@ EUA
   -> ingestion/download_edgar.py      SEC EDGAR company facts (10-K)
 data/bronze/edgar/{empresa}.json
   -> transformations/edgar_to_gold.py
-data/gold/comparative/indicadores_us.csv
+data/gold/comparative/indicadores_eua.csv
 
   -> transformations/consolidar_gold.py
 data/gold/comparative/indicadores_geral.csv   6 empresas, 54 linhas
@@ -161,7 +161,7 @@ python visualizations/graficos.py
 python -m pytest -q
 ```
 
-A suíte tem 22 testes cobrindo a Silver, a Gold comparativa e a
+A suíte tem 23 testes cobrindo a Silver, a Gold comparativa e a
 Gold geral, incluindo testes sintéticos da consolidação que não dependem
 dos CSVs gerados em data/gold.
 
